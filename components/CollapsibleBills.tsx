@@ -24,25 +24,60 @@ type BillRow = {
 const MOBILE_VISIBLE = 3;
 const DESKTOP_VISIBLE = 9;
 
+// The page HTML carries only the first few bills (`bills`, at least
+// DESKTOP_VISIBLE of them); the full list loads from the legislator's
+// pre-built bills file the first time "Show more" is clicked. Keeps profile
+// pages small for crawlers.
+
 export default function CollapsibleBills({
   title,
-  bills,
+  bills: initial,
+  total,
+  legislatorId,
+  kind,
 }: {
   title: string;
   bills: BillRow[];
+  total: number;
+  legislatorId: number;
+  kind: "sponsored" | "cosponsored";
 }) {
   const [expanded, setExpanded] = useState(false);
-  const canCollapse = bills.length > MOBILE_VISIBLE;
-  const mobileHiddenCount = bills.length - MOBILE_VISIBLE;
-  const desktopHiddenCount = bills.length - DESKTOP_VISIBLE;
+  const [all, setAll] = useState<BillRow[] | null>(total <= initial.length ? initial : null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const bills = expanded && all ? all : initial;
+  const canCollapse = total > MOBILE_VISIBLE;
+  const mobileHiddenCount = total - MOBILE_VISIBLE;
+  const desktopHiddenCount = total - DESKTOP_VISIBLE;
+
+  const toggle = async () => {
+    if (expanded) return setExpanded(false);
+    setFailed(false);
+    if (!all) {
+      setBusy(true);
+      try {
+        const res = await fetch(`/api/legislator-bills/${legislatorId}`);
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json()) as Record<"sponsored" | "cosponsored", BillRow[]>;
+        setAll(data[kind]);
+      } catch {
+        setFailed(true);
+        setBusy(false);
+        return;
+      }
+      setBusy(false);
+    }
+    setExpanded(true);
+  };
 
   return (
     <section className="mt-10">
       <h2 className="font-serif text-xl font-bold text-navy">
         {title}{" "}
-        <span className="text-base font-normal text-navymuted">({bills.length})</span>
+        <span className="text-base font-normal text-navymuted">({total})</span>
       </h2>
-      {bills.length > 0 ? (
+      {total > 0 ? (
         <>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {bills.map((bill, i) => {
@@ -66,7 +101,8 @@ export default function CollapsibleBills({
           {canCollapse && (
             <button
               type="button"
-              onClick={() => setExpanded((v) => !v)}
+              onClick={toggle}
+              disabled={busy}
               // When there are 4-8 bills, mobile needs collapsing but desktop
               // doesn't (everything's already under DESKTOP_VISIBLE) — hide
               // the button on sm+ in that case rather than show a "more"
@@ -75,7 +111,9 @@ export default function CollapsibleBills({
                 !expanded && desktopHiddenCount <= 0 ? "sm:hidden" : ""
               }`}
             >
-              {expanded ? (
+              {busy ? (
+                <>Loading…</>
+              ) : expanded ? (
                 <>
                   Show less
                   <svg
@@ -104,6 +142,9 @@ export default function CollapsibleBills({
                 </>
               )}
             </button>
+          )}
+          {failed && (
+            <p className="mt-2 text-center text-xs text-ncred">Couldn&apos;t load the rest. Try again.</p>
           )}
         </>
       ) : (

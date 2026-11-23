@@ -27,6 +27,10 @@ import {
 import emails from "../../../lib/legislator-emails.json";
 
 const VOTES_PER_PAGE = 10;
+// Bills per list included in the page HTML; must be at least CollapsibleBills'
+// DESKTOP_VISIBLE (9). Defined here because a server component can't read
+// plain values exported from a "use client" file.
+const BILLS_IN_PAGE = 9;
 
 // Every profile is pre-built at deploy time and served straight from Vercel's
 // CDN, like the bill pages. Rendering these on demand was ~95% of the site's
@@ -259,8 +263,22 @@ export default async function LegislatorProfilePage({
         <StatCard value={unityLabel} label="Party Unity Score" />
       </div>
 
-      <CollapsibleBills title="Sponsored Bills" bills={sponsored} />
-      <CollapsibleBills title="Cosponsored Bills" bills={cosponsored} />
+      {/* Only the first few bills of each list go in the page; "Show more"
+          loads the rest (keeps profiles small: see CollapsibleBills). */}
+      <CollapsibleBills
+        title="Sponsored Bills"
+        bills={sponsored.slice(0, BILLS_IN_PAGE)}
+        total={sponsored.length}
+        legislatorId={peopleId}
+        kind="sponsored"
+      />
+      <CollapsibleBills
+        title="Cosponsored Bills"
+        bills={cosponsored.slice(0, BILLS_IN_PAGE)}
+        total={cosponsored.length}
+        legislatorId={peopleId}
+        kind="cosponsored"
+      />
 
       <VotingRecord
         peopleId={peopleId}
