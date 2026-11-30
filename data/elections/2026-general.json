@@ -2,7 +2,7 @@
   "election": "2026-11-03",
   "name": "2026 General Election",
   "source": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip",
-  "sourceUpdated": "2026-11-14T00:05:43.000Z",
+  "sourceUpdated": "2026-11-30T14:03:04.000Z",
   "certified": false,
   "races": [
     {
@@ -15,10 +15,10 @@
       "statewide": true,
       "previousParty": "R",
       "candidates": [
-        {"name":"Roy Cooper","party":"D","votes":2480640},
-        {"name":"Michael Whatley","party":"R","votes":1648870},
-        {"name":"Shannon W. Bray","party":"L","votes":56084},
-        {"name":"Michael Dublin","party":"G","votes":36710}
+        {"name":"Roy Cooper","party":"D","votes":2480649},
+        {"name":"Michael Whatley","party":"R","votes":1648867},
+        {"name":"Shannon W. Bray","party":"L","votes":56085},
+        {"name":"Michael Dublin","party":"G","votes":36713}
       ]
     },
     {
@@ -31,8 +31,8 @@
       "statewide": false,
       "previousParty": "D",
       "candidates": [
-        {"name":"Don Davis","party":"D","votes":157490},
-        {"name":"Laurie Buckhout","party":"R","votes":146696},
+        {"name":"Don Davis","party":"D","votes":157485},
+        {"name":"Laurie Buckhout","party":"R","votes":146685},
         {"name":"Tom Bailey","party":"L","votes":9944}
       ]
     },
@@ -93,9 +93,9 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Chuck Hubbard","party":"D","votes":139770},
+        {"name":"Chuck Hubbard","party":"D","votes":139769},
         {"name":"Virginia Foxx","party":"R","votes":139439},
-        {"name":"Robert B. Luffman","party":"L","votes":7579}
+        {"name":"Robert B. Luffman","party":"L","votes":7578}
       ]
     },
     {
@@ -122,7 +122,7 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"David Rouzer","party":"R","votes":160702},
+        {"name":"David Rouzer","party":"R","votes":160701},
         {"name":"Kimberly Hardy","party":"D","votes":158391},
         {"name":"Maad Abu-Ghazalah","party":"L","votes":3173}
       ]
@@ -137,9 +137,9 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Mark Harris","party":"R","votes":147683},
-        {"name":"Colby Watson","party":"D","votes":142659},
-        {"name":"Bo Whitehead","party":"G","votes":2909}
+        {"name":"Mark Harris","party":"R","votes":147687},
+        {"name":"Colby Watson","party":"D","votes":142671},
+        {"name":"Bo Whitehead","party":"G","votes":2910}
       ]
     },
     {
@@ -152,8 +152,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Richard N. Ojeda II","party":"D","votes":139456},
-        {"name":"Richard Hudson","party":"R","votes":133196}
+        {"name":"Richard N. Ojeda II","party":"D","votes":139457},
+        {"name":"Richard Hudson","party":"R","votes":133199}
       ]
     },
     {
@@ -166,9 +166,9 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Pat Harrigan","party":"R","votes":146590},
-        {"name":"Ashley Bell","party":"D","votes":144081},
-        {"name":"Steven Feldman","party":"L","votes":4710}
+        {"name":"Pat Harrigan","party":"R","votes":146589},
+        {"name":"Ashley Bell","party":"D","votes":144073},
+        {"name":"Steven Feldman","party":"L","votes":4711}
       ]
     },
     {
@@ -181,8 +181,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Jamie Ager","party":"D","votes":196251},
-        {"name":"Jennifer Capps Balkcom","party":"R","votes":141885},
+        {"name":"Jamie Ager","party":"D","votes":196252},
+        {"name":"Jennifer Capps Balkcom","party":"R","votes":141886},
         {"name":"Travis Groo","party":"L","votes":5369}
       ]
     },
@@ -211,7 +211,7 @@
       "previousParty": "R",
       "candidates": [
         {"name":"Paul Barringer","party":"D","votes":160860},
-        {"name":"Brad Knott","party":"R","votes":152864},
+        {"name":"Brad Knott","party":"R","votes":152865},
         {"name":"Steven Swinton","party":"L","votes":4511}
       ]
     },
@@ -239,8 +239,8 @@
       "statewide": true,
       "previousParty": "D",
       "candidates": [
-        {"name":"Anita Earls","party":"D","votes":2469442},
-        {"name":"Sarah Stevens","party":"R","votes":1723279}
+        {"name":"Anita Earls","party":"D","votes":2469449},
+        {"name":"Sarah Stevens","party":"R","votes":1723272}
       ]
     },
     {
@@ -253,8 +253,8 @@
       "statewide": true,
       "previousParty": null,
       "candidates": [
-        {"name":"John S. Arrowood","party":"D","votes":2374490},
-        {"name":"Michael C. Byrne","party":"R","votes":1805258}
+        {"name":"John S. Arrowood","party":"D","votes":2374499},
+        {"name":"Michael C. Byrne","party":"R","votes":1805250}
       ]
     },
     {
@@ -267,8 +267,8 @@
       "statewide": true,
       "previousParty": null,
       "candidates": [
-        {"name":"Tobias (Toby) Hampson","party":"D","votes":2372763},
-        {"name":"George Cooper Bell","party":"R","votes":1802870}
+        {"name":"Tobias (Toby) Hampson","party":"D","votes":2372772},
+        {"name":"George Cooper Bell","party":"R","votes":1802862}
       ]
     },
     {
@@ -281,8 +281,8 @@
       "statewide": true,
       "previousParty": null,
       "candidates": [
-        {"name":"Christine Marie Walczyk","party":"D","votes":2384766},
-        {"name":"Craig Collins","party":"R","votes":1787258}
+        {"name":"Christine Marie Walczyk","party":"D","votes":2384774},
+        {"name":"Craig Collins","party":"R","votes":1787251}
       ]
     },
     {
@@ -295,8 +295,8 @@
       "statewide": true,
       "previousParty": null,
       "candidates": [
-        {"name":"For","party":null,"votes":2571388},
-        {"name":"Against","party":null,"votes":1580808}
+        {"name":"For","party":null,"votes":2571379},
+        {"name":"Against","party":null,"votes":1580816}
       ]
     },
     {
@@ -309,8 +309,8 @@
       "statewide": true,
       "previousParty": null,
       "candidates": [
-        {"name":"For","party":null,"votes":2503667},
-        {"name":"Against","party":null,"votes":1640182}
+        {"name":"For","party":null,"votes":2503666},
+        {"name":"Against","party":null,"votes":1640183}
       ]
     },
     {
@@ -323,8 +323,8 @@
       "statewide": true,
       "previousParty": null,
       "candidates": [
-        {"name":"For","party":null,"votes":2474609},
-        {"name":"Against","party":null,"votes":1676587}
+        {"name":"For","party":null,"votes":2474601},
+        {"name":"Against","party":null,"votes":1676595}
       ]
     },
     {
@@ -337,7 +337,7 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Jerry Tillett","party":"R","votes":43069},
+        {"name":"Jerry Tillett","party":"R","votes":43070},
         {"name":"Melissa Zehner","party":"D","votes":39748}
       ]
     },
@@ -351,8 +351,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Norman Sanderson","party":"R","votes":47311},
-        {"name":"Roy Surrett","party":"D","votes":40707}
+        {"name":"Norman Sanderson","party":"R","votes":47298},
+        {"name":"Roy Surrett","party":"D","votes":40706}
       ]
     },
     {
@@ -366,7 +366,7 @@
       "previousParty": "R",
       "candidates": [
         {"name":"Bob Brinson","party":"R","votes":44488},
-        {"name":"Charles Dudley","party":"D","votes":36514}
+        {"name":"Charles Dudley","party":"D","votes":36510}
       ]
     },
     {
@@ -621,8 +621,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Tom McInnis","party":"R","votes":42089},
-        {"name":"Paul Taylor","party":"D","votes":35329}
+        {"name":"Tom McInnis","party":"R","votes":42091},
+        {"name":"Paul Taylor","party":"D","votes":35330}
       ]
     },
     {
@@ -663,8 +663,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Danny Earl Britt, Jr.","party":"R","votes":28055},
-        {"name":"Catina Hamm","party":"D","votes":27830}
+        {"name":"Danny Earl Britt, Jr.","party":"R","votes":28053},
+        {"name":"Catina Hamm","party":"D","votes":27826}
       ]
     },
     {
@@ -731,8 +731,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Dave Craven","party":"R","votes":43275},
-        {"name":"Judy Little","party":"D","votes":27766}
+        {"name":"Dave Craven","party":"R","votes":43278},
+        {"name":"Judy Little","party":"D","votes":27778}
       ]
     },
     {
@@ -1065,8 +1065,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Steve Tyson","party":"R","votes":20926},
-        {"name":"Diannia Bright","party":"D","votes":15630},
+        {"name":"Steve Tyson","party":"R","votes":20925},
+        {"name":"Diannia Bright","party":"D","votes":15626},
         {"name":"Angela Humphries","party":"L","votes":892}
       ]
     },
@@ -1206,7 +1206,7 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Celeste Cairns","party":"R","votes":25605},
+        {"name":"Celeste Cairns","party":"R","votes":25606},
         {"name":"Jason Moore","party":"D","votes":13641}
       ]
     },
@@ -1303,8 +1303,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Tim Merrick","party":"D","votes":22156},
-        {"name":"Dane Scalise","party":"R","votes":22079}
+        {"name":"Tim Merrick","party":"D","votes":22154},
+        {"name":"Dane Scalise","party":"R","votes":22076}
       ]
     },
     {
@@ -1401,8 +1401,8 @@
       "statewide": false,
       "previousParty": "D",
       "candidates": [
-        {"name":"Rodney D. Pierce","party":"D","votes":20758},
-        {"name":"David Woodson","party":"R","votes":11903}
+        {"name":"Rodney D. Pierce","party":"D","votes":20754},
+        {"name":"David Woodson","party":"R","votes":11893}
       ]
     },
     {
@@ -1662,7 +1662,7 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Brenden H. Jones","party":"R","votes":15137},
+        {"name":"Brenden H. Jones","party":"R","votes":15136},
         {"name":"Brittany Newton","party":"D","votes":10372}
       ]
     },
@@ -1745,8 +1745,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Ben Moss","party":"R","votes":15959},
-        {"name":"Joe Parfitt","party":"D","votes":14920}
+        {"name":"Ben Moss","party":"R","votes":15962},
+        {"name":"Joe Parfitt","party":"D","votes":14931}
       ]
     },
     {
@@ -1882,8 +1882,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Shelly Headen","party":"D","votes":21425},
-        {"name":"John M. Blust","party":"R","votes":21158}
+        {"name":"Shelly Headen","party":"D","votes":21426},
+        {"name":"John M. Blust","party":"R","votes":21157}
       ]
     },
     {
@@ -1951,8 +1951,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Cody Huneycutt","party":"R","votes":22594},
-        {"name":"Jocelyn Torres","party":"D","votes":10705}
+        {"name":"Cody Huneycutt","party":"R","votes":22595},
+        {"name":"Jocelyn Torres","party":"D","votes":10706}
       ]
     },
     {
@@ -2104,8 +2104,8 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Neal Jackson","party":"R","votes":24618},
-        {"name":"Matt Holway","party":"D","votes":11468}
+        {"name":"Neal Jackson","party":"R","votes":24619},
+        {"name":"Matt Holway","party":"D","votes":11469}
       ]
     },
     {
@@ -2118,7 +2118,7 @@
       "statewide": false,
       "previousParty": "R",
       "candidates": [
-        {"name":"Darren Armstrong","party":"R","votes":26480}
+        {"name":"Darren Armstrong","party":"R","votes":26481}
       ]
     },
     {
