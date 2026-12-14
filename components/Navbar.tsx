@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -59,7 +59,7 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              prefetch={link.prefetch ?? true}
+              prefetch={link.prefetch ?? false}
               className={`transition-colors hover:text-white ${
                 isActive(pathname, link.href) ? "text-white" : "text-skyblue"
               }`}
@@ -105,7 +105,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  prefetch={link.prefetch ?? true}
+                  prefetch={link.prefetch ?? false}
                   onClick={() => setOpen(false)}
                   className={`rounded-md px-3 py-3 text-base font-medium transition-colors hover:bg-white/5 ${
                     isActive(pathname, link.href) ? "text-white" : "text-skyblue"

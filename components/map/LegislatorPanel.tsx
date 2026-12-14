@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import LegislatorAvatar from "../LegislatorAvatar";
 import { electionBadge, partyInfo, roleLabel } from "../../lib/legislator-display";
 import { statusInfo } from "../../lib/status";

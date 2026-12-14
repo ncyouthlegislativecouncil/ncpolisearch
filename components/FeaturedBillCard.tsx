@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { chamberLabel, statusInfo } from "../lib/status";
 
 type FeaturedBill = {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import LegislatorAvatar from "./LegislatorAvatar";
 import { partyInfo, roleLabel, districtNumber } from "../lib/legislator-display";
 import type { TopSponsorWithPhoto } from "../lib/legislators";

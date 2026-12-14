@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import InteractiveBallot from "../../components/ballot/InteractiveBallot";
 import { CURRENT_ELECTION, amendmentVotes } from "../../lib/elections";
 import { electionResults } from "../../lib/data/store";

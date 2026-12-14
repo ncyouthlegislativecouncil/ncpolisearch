@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { getBill, getBillSponsors, getAllBillIds } from "../../../lib/bills";
 import BackLink from "../../../components/BackLink";

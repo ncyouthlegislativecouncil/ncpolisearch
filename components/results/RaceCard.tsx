@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { CandidateView, RaceView } from "../../lib/elections";
 
 // Party colors used across the results page. Amendment choices reuse them:

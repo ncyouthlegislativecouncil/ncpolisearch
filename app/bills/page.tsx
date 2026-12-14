@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import BillResultsGrid from "../../components/BillResultsGrid";
 import FilterBar from "../../components/FilterBar";
 import { getBills } from "../../lib/bills";

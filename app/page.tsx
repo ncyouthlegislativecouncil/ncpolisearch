@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import BillCard from "../components/BillCard";
 import FeaturedBillCard from "../components/FeaturedBillCard";
 import GlanceLegislatorCard from "../components/GlanceLegislatorCard";

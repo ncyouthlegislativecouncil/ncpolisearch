@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { CompareBill } from "../lib/bills";
 import { chamberLabel, statusInfo } from "../lib/status";
 import { partyInfo } from "../lib/legislator-display";
