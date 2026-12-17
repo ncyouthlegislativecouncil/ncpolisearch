@@ -3,7 +3,7 @@
   "name": "2026 General Election",
   "source": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip",
   "sourceUpdated": "2026-11-30T14:03:04.000Z",
-  "certified": false,
+  "certified": true,
   "races": [
     {
       "id": "us-senate",

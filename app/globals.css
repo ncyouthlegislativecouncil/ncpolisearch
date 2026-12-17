@@ -182,3 +182,54 @@ body {
     transform: none !important;
   }
 }
+
+/* Results page: seats pop in once, then recolor smoothly as the what-if
+   slider moves. */
+@keyframes seat-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+.seat-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seat-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: fill 300ms ease, opacity 300ms ease, stroke 150ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seat-dot {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* What-if slider: red-to-blue track. */
+.swing-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #d7262f, #e5e7eb 50%, #2aa1ff);
+  cursor: pointer;
+}
+.swing-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid #1a1f8f;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.swing-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid #1a1f8f;
+}
+.swing-slider:focus-visible {
+  outline: 2px solid #1a1f8f;
+  outline-offset: 4px;
+}
