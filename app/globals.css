@@ -233,3 +233,60 @@ body {
   outline: 2px solid #1a1f8f;
   outline-offset: 4px;
 }
+
+/* Results page: the seat-details panel slides in and glows each time a new
+   seat is picked, its vote bars grow, and the picked dot pulses. */
+@keyframes seat-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateX(28px) scale(0.97);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes seat-panel-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(200, 162, 74, 0.9), 0 10px 30px rgba(26, 31, 143, 0.25);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(200, 162, 74, 0), 0 4px 12px rgba(26, 31, 143, 0.08);
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes seat-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.seat-panel-in {
+  animation: seat-panel-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both, seat-panel-glow 1100ms ease-out 120ms both;
+}
+.seat-panel-in [data-bar] {
+  transform-origin: left center;
+  animation: bar-grow 750ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+.seat-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seat-pulse 1.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seat-panel-in,
+  .seat-panel-in [data-bar],
+  .seat-pulse {
+    animation: none;
+  }
+}

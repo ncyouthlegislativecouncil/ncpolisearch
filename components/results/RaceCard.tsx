@@ -59,7 +59,7 @@ function CandidateRow({ c, showCheck }: { c: CandidateView; showCheck: boolean }
         </div>
       </div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-100">
-        <div className={`h-full rounded-full ${color.bar}`} style={{ width: `${(c.pct * 100).toFixed(2)}%` }} />
+        <div data-bar className={`h-full rounded-full ${color.bar}`} style={{ width: `${(c.pct * 100).toFixed(2)}%` }} />
       </div>
     </li>
   );

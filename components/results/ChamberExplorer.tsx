@@ -35,6 +35,7 @@ const SHADES: Record<string, string[]> = {
 };
 const OTHER = "#a5a8d6";
 const GOLD = "#c8a24a";
+const BANNER: Record<string, string> = { D: "#1683dd", R: "#c0222a" };
 const NAVY = "#1a1f8f";
 
 function shadeIndex(absMargin: number | null): number {
@@ -164,6 +165,61 @@ function seatSummary(s: Seat): string {
   return `${lead.name} (${lead.party}) won by ${s.race.marginPts?.toFixed(1)} pts`;
 }
 
+// A switch between a few views, with a navy highlight that slides to the
+// active option. Equal-width options, and the active one is unmistakable.
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  size = "lg",
+  className = "",
+}: {
+  options: { value: T; title: string; sub?: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+  size?: "lg" | "sm";
+  className?: string;
+}) {
+  const i = Math.max(0, options.findIndex((o) => o.value === value));
+  const lg = size === "lg";
+  return (
+    <div
+      role="tablist"
+      aria-label={label}
+      className={`relative grid border-2 border-navy bg-white p-1 ${lg ? "rounded-xl" : "rounded-lg"} ${className}`}
+      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+    >
+      <span
+        aria-hidden
+        className={`absolute bottom-1 left-1 top-1 bg-navy shadow-md transition-transform duration-300 ease-out ${lg ? "rounded-lg" : "rounded-md"}`}
+        style={{ width: `calc((100% - 0.5rem) / ${options.length})`, transform: `translateX(${i * 100}%)` }}
+      />
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(o.value)}
+            className={`relative z-10 text-center transition-colors duration-300 ${lg ? "px-3 py-2.5 sm:py-3" : "px-3 py-1.5"} ${
+              active ? "text-white" : "text-navy hover:bg-badge"
+            } ${lg ? "rounded-lg" : "rounded-md"}`}
+          >
+            <span className={`block font-bold ${lg ? "text-base sm:text-lg" : "text-sm"}`}>{o.title}</span>
+            {o.sub && (
+              <span className={`mt-0.5 block font-mono text-[11px] sm:text-xs ${active ? "text-skyblue" : "text-navymuted"}`}>{o.sub}</span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function ChamberExplorer({ races }: { races: RaceView[] }) {
   const [chamber, setChamber] = useState<ChamberKey>("nc-house");
   const [view, setView] = useState<View>("seats");
@@ -174,6 +230,24 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
   const [maps, setMaps] = useState<Partial<Record<ChamberKey, MapData>>>({});
   const [mapFailed, setMapFailed] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  const chamberTotals = useMemo(
+    () =>
+      Object.fromEntries(
+        (Object.keys(CHAMBER_RULES) as ChamberKey[]).map((c) => [c, tallyAt(buildSeats(races, c), 0)])
+      ) as Record<ChamberKey, ReturnType<typeof tallyAt>>,
+    [races]
+  );
+
+  // Select a seat. On narrow screens the details sit below the chart, so
+  // bring them into view.
+  const select = (id: string) => {
+    setSelected(id);
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  };
 
   const rules = CHAMBER_RULES[chamber];
   const seats = useMemo(
@@ -254,46 +328,21 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
-      {/* Header: chamber + view */}
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-gray-100 px-5 pb-4 pt-5">
-        <div>
-          <p className="section-label text-navymuted">Who controls the General Assembly</p>
-          <h2 className="mt-1 font-serif text-2xl font-bold text-navy sm:text-3xl">Every seat, safest to closest</h2>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <div className="inline-flex rounded-full border border-gray-300 p-0.5" role="tablist" aria-label="Chamber">
-            {(Object.keys(CHAMBER_RULES) as ChamberKey[]).map((c) => (
-              <button
-                key={c}
-                type="button"
-                role="tab"
-                aria-selected={chamber === c}
-                onClick={() => pickChamber(c)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-                  chamber === c ? "bg-navy text-white" : "text-navy hover:bg-badge"
-                }`}
-              >
-                {CHAMBER_RULES[c].name}
-              </button>
-            ))}
-          </div>
-          <div className="inline-flex rounded-full border border-gray-300 p-0.5" role="tablist" aria-label="View">
-            {(["seats", "map"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                role="tab"
-                aria-selected={view === v}
-                onClick={() => setView(v)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-                  view === v ? "bg-navy text-white" : "text-navy hover:bg-badge"
-                }`}
-              >
-                {v === "seats" ? "Seats" : "Map"}
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* Header + chamber switch */}
+      <div className="border-b border-gray-100 px-5 pb-5 pt-5">
+        <p className="section-label text-navymuted">Who controls the General Assembly</p>
+        <h2 className="mt-1 font-serif text-2xl font-bold text-navy sm:text-3xl">Every seat, safest to closest</h2>
+        <Segmented
+          className="mt-4"
+          label="Chamber"
+          value={chamber}
+          onChange={pickChamber}
+          options={(Object.keys(CHAMBER_RULES) as ChamberKey[]).map((c) => ({
+            value: c,
+            title: CHAMBER_RULES[c].name,
+            sub: `${CHAMBER_RULES[c].seats} seats · D ${chamberTotals[c].D} – R ${chamberTotals[c].R}`,
+          }))}
+        />
       </div>
 
       <div className="grid gap-6 p-5 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -322,19 +371,15 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
               <div className="h-full transition-all duration-300" style={{ width: pct(tally.other), background: OTHER }} />
               <div className="ml-auto h-full bg-republican transition-all duration-300" style={{ width: pct(tally.R) }} />
             </div>
-            {[rules.majority, rules.threeFifths].flatMap((n) => [n, rules.seats - n]).map((n, i) => (
-              <span
-                key={i}
-                aria-hidden
-                className={`absolute -top-1 h-6 w-0.5 rounded ${i < 2 ? "bg-navy" : "bg-gold"}`}
-                style={{ left: `calc(${pct(n)} - 1px)` }}
-              />
+            <span aria-hidden className="absolute -top-1 left-1/2 h-6 w-0.5 -translate-x-1/2 rounded bg-navy" />
+            {[rules.threeFifths, rules.seats - rules.threeFifths].map((n) => (
+              <span key={n} aria-hidden className="absolute -top-1 h-6 w-0.5 rounded bg-gold" style={{ left: `calc(${pct(n)} - 1px)` }} />
             ))}
           </div>
           <div className="mt-1.5 flex flex-wrap gap-x-4 text-[11px] text-navymuted">
             <span>
               <span className="mr-1 inline-block h-2.5 w-0.5 bg-navy align-middle" />
-              {rules.majority} seats = majority
+              half · {rules.majority} seats for a majority
             </span>
             <span>
               <span className="mr-1 inline-block h-2.5 w-0.5 bg-gold align-middle" />
@@ -342,8 +387,9 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
             </span>
           </div>
 
-          {/* Highlight filters */}
-          <div className="mt-4 flex flex-wrap gap-2">
+          {/* Highlight filters + view switch */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
             {(
               [
                 ["all", "All seats"],
@@ -363,6 +409,17 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
                 {label}
               </button>
             ))}
+          </div>
+          <Segmented
+            size="sm"
+            label="View"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "seats", title: "Seat chart" },
+              { value: "map", title: "District map" },
+            ]}
+          />
           </div>
 
           {/* The chart */}
@@ -402,10 +459,23 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
                       className="seat-dot cursor-pointer"
                       style={{ animationDelay: `${i * 6}ms` }}
                       onMouseMove={(e) => onHover(s.race.id, e)}
-                      onClick={() => setSelected(s.race.id)}
+                      onClick={() => select(s.race.id)}
                     />
                   );
                 })}
+                {selectedSeat && layout.pts[seats.indexOf(selectedSeat)] && (
+                  <circle
+                    key={`pulse-${selectedSeat.race.id}`}
+                    cx={layout.pts[seats.indexOf(selectedSeat)].x}
+                    cy={layout.pts[seats.indexOf(selectedSeat)].y}
+                    r={layout.dot * 1.6}
+                    fill="none"
+                    stroke={NAVY}
+                    strokeWidth={layout.dot * 0.35}
+                    className="seat-pulse"
+                    pointerEvents="none"
+                  />
+                )}
               </svg>
             ) : map ? (
               <svg viewBox={map.viewBox} className="block w-full" role="img" aria-label={`${rules.name} district map colored by winner`}>
@@ -424,7 +494,7 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
                       opacity={lit(s) ? 1 : 0.15}
                       className="cursor-pointer transition-[fill,opacity] duration-300"
                       onMouseMove={(e) => onHover(s.race.id, e)}
-                      onClick={() => setSelected(s.race.id)}
+                      onClick={() => select(s.race.id)}
                     />
                   );
                 })}
@@ -494,81 +564,32 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
             <span>lighter = closer (under 3 · 3–10 · 10–20 · 20+ pts or unopposed)</span>
           </div>
 
-          {/* What if */}
-          <div className="mt-6 rounded-lg border border-gray-200 bg-pagebg p-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-semibold text-navy">What if the vote had shifted?</p>
-              <p className={`font-mono text-sm font-bold ${swing > 0 ? "text-democrat" : swing < 0 ? "text-republican" : "text-navy"}`}>
-                {fmtShift(swing)}
-              </p>
-            </div>
-            <div className="mt-3 flex items-center gap-3">
-              <span className="text-xs font-bold text-republican">R</span>
-              <input
-                type="range"
-                min={-SWING_MAX}
-                max={SWING_MAX}
-                step={0.5}
-                value={swing}
-                onChange={(e) => setSwing(Number(e.target.value))}
-                aria-label="Shift every race's margin toward one party"
-                className="swing-slider w-full"
-              />
-              <span className="text-xs font-bold text-democrat">D</span>
-              <button
-                type="button"
-                onClick={() => setSwing(0)}
-                disabled={swing === 0}
-                className="rounded border border-gray-300 bg-white px-2 py-1 text-xs font-semibold text-navy disabled:opacity-40"
-              >
-                Reset
-              </button>
-            </div>
-            <p className="mt-2 text-xs text-navymuted">
-              {swing === 0 ? (
-                <>Drag to move every race&apos;s margin toward one party and watch which seats change hands.</>
-              ) : (
-                <>
-                  {changed.size} seat{changed.size === 1 ? "" : "s"} would change hands (outlined in gold) compared with the actual
-                  result of D {actual.D} – R {actual.R}.
-                </>
-              )}{" "}
-              A 2-point shift in the margin is about 1 voter in 100 switching sides. Races without both a Democrat and a Republican
-              don&apos;t change.
-            </p>
-            {goals.length > 0 && (
-              <div className="mt-3 flex flex-col gap-2">
-                {goals.map((g) => (
-                  <button
-                    key={`${g.party}-${g.label}`}
-                    type="button"
-                    onClick={() => setSwing(g.shift)}
-                    className="group flex items-center justify-between gap-3 rounded-md border border-gray-200 bg-white px-3 py-2 text-left text-xs transition-colors hover:border-navy"
-                  >
-                    <span>
-                      <span className={`font-bold ${g.party === "D" ? "text-democrat" : "text-republican"}`}>{PARTY[g.party]}</span>{" "}
-                      were {g.need} seat{g.need === 1 ? "" : "s"} short of {g.label}. A {Math.abs(g.shift).toFixed(1)}-pt shift
-                      would have done it.
-                    </span>
-                    <span className="shrink-0 font-semibold text-navy group-hover:text-skyblue">Show me →</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Detail panel */}
-        <aside className="min-w-0">
+        <aside ref={panelRef} className="min-w-0 scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
           {selectedSeat ? (
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <p className="section-label text-navymuted">Selected seat</p>
-                <button type="button" onClick={() => setSelected(null)} className="text-xs font-semibold text-navy hover:text-skyblue">
-                  Close ✕
+            <div key={selectedSeat.race.id} className="seat-panel-in rounded-xl">
+              <div
+                className="seat-panel-banner flex items-center justify-between gap-3 rounded-t-xl px-4 py-3 text-white"
+                style={{ background: BANNER[selectedSeat.leader ?? ""] ?? NAVY }}
+              >
+                <div>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.15em] opacity-80">Selected seat</p>
+                  <p className="font-serif text-2xl font-bold leading-tight">District {selectedSeat.district}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  aria-label="Close seat details"
+                  className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-bold hover:bg-white/35"
+                >
+                  ✕
                 </button>
               </div>
-              <RaceCard race={selectedSeat.race} />
+              <div className="[&>article]:rounded-t-none [&>article]:border-t-0">
+                <RaceCard race={selectedSeat.race} />
+              </div>
             </div>
           ) : (
             <div className="rounded-lg border border-dashed border-gray-300 p-4">
@@ -585,7 +606,7 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
                     <li key={s.race.id}>
                       <button
                         type="button"
-                        onClick={() => setSelected(s.race.id)}
+                        onClick={() => select(s.race.id)}
                         className="flex w-full items-center justify-between gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-left text-sm transition-colors hover:border-navy"
                       >
                         <span className="flex items-center gap-2">
@@ -603,6 +624,71 @@ export default function ChamberExplorer({ races }: { races: RaceView[] }) {
             </div>
           )}
         </aside>
+      </div>
+
+      <div className="px-5 pb-5">
+            {/* What if */}
+            <div className="rounded-lg border border-gray-200 bg-pagebg p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-semibold text-navy">What if the vote had shifted?</p>
+                <p className={`font-mono text-sm font-bold ${swing > 0 ? "text-democrat" : swing < 0 ? "text-republican" : "text-navy"}`}>
+                  {fmtShift(swing)}
+                </p>
+              </div>
+              <div className="mt-3 flex items-center gap-3">
+                <span className="text-xs font-bold text-republican">R</span>
+                <input
+                  type="range"
+                  min={-SWING_MAX}
+                  max={SWING_MAX}
+                  step={0.5}
+                  value={swing}
+                  onChange={(e) => setSwing(Number(e.target.value))}
+                  aria-label="Shift every race's margin toward one party"
+                  className="swing-slider w-full"
+                />
+                <span className="text-xs font-bold text-democrat">D</span>
+                <button
+                  type="button"
+                  onClick={() => setSwing(0)}
+                  disabled={swing === 0}
+                  className="rounded border border-gray-300 bg-white px-2 py-1 text-xs font-semibold text-navy disabled:opacity-40"
+                >
+                  Reset
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-navymuted">
+                {swing === 0 ? (
+                  <>Drag to move every race&apos;s margin toward one party and watch which seats change hands.</>
+                ) : (
+                  <>
+                    {changed.size} seat{changed.size === 1 ? "" : "s"} would change hands (outlined in gold) compared with the actual
+                    result of D {actual.D} – R {actual.R}.
+                  </>
+                )}{" "}
+                A 2-point shift in the margin is about 1 voter in 100 switching sides. Races without both a Democrat and a Republican
+                don&apos;t change.
+              </p>
+              {goals.length > 0 && (
+                <div className="mt-3 flex flex-col gap-2">
+                  {goals.map((g) => (
+                    <button
+                      key={`${g.party}-${g.label}`}
+                      type="button"
+                      onClick={() => setSwing(g.shift)}
+                      className="group flex items-center justify-between gap-3 rounded-md border border-gray-200 bg-white px-3 py-2 text-left text-xs transition-colors hover:border-navy"
+                    >
+                      <span>
+                        <span className={`font-bold ${g.party === "D" ? "text-democrat" : "text-republican"}`}>{PARTY[g.party]}</span>{" "}
+                        were {g.need} seat{g.need === 1 ? "" : "s"} short of {g.label}. A {Math.abs(g.shift).toFixed(1)}-pt shift
+                        would have done it.
+                      </span>
+                      <span className="shrink-0 font-semibold text-navy group-hover:text-skyblue">Show me →</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
       </div>
     </section>
   );

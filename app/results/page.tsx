@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "@/components/Link";
 import ResultsInteractive from "../../components/results/ResultsInteractive";
 import FindMyPrecinct from "../../components/results/FindMyPrecinct";
 import { statewideTurnout } from "../../lib/turnout";
-import { CURRENT_ELECTION, electionHeadlines, raceView, type Headline } from "../../lib/elections";
+import { CURRENT_ELECTION, raceView } from "../../lib/elections";
+import AtAGlance from "../../components/results/AtAGlance";
 import { electionResults } from "../../lib/data/store";
 
 export const metadata: Metadata = {
@@ -11,33 +11,6 @@ export const metadata: Metadata = {
   description:
     "Certified results for every 2026 North Carolina general election race: US Senate and House, statewide courts, the constitutional amendments, and all 170 NC House and Senate seats.",
 };
-
-const TONE: Record<Headline["tone"], { bar: string; value: string }> = {
-  D: { bar: "bg-democrat", value: "text-democrat" },
-  R: { bar: "bg-republican", value: "text-republican" },
-  neutral: { bar: "bg-gold", value: "text-navy" },
-};
-
-function HeadlineTile({ h }: { h: Headline }) {
-  const tone = TONE[h.tone];
-  const body = (
-    <>
-      <span className={`absolute inset-x-0 top-0 h-1 ${tone.bar}`} aria-hidden />
-      <p className="section-label text-[11px] text-navymuted">{h.label}</p>
-      <p className={`mt-1 font-serif text-2xl font-bold leading-tight ${tone.value}`}>{h.value}</p>
-      <p className="mt-1.5 text-sm leading-snug text-gray-700">{h.text}</p>
-      {h.href && <p className="mt-2 text-xs font-semibold text-navy group-hover:text-skyblue">Details →</p>}
-    </>
-  );
-  const cls = "group relative block overflow-hidden rounded-lg border border-gray-200 bg-white p-4 pt-5 shadow-sm";
-  return h.href ? (
-    <Link href={h.href} className={`${cls} transition-colors hover:border-navy`}>
-      {body}
-    </Link>
-  ) : (
-    <div className={cls}>{body}</div>
-  );
-}
 
 export default function ResultsPage() {
   const results = electionResults(CURRENT_ELECTION);
@@ -52,7 +25,6 @@ export default function ResultsPage() {
   const races = results.races.map(raceView);
   const senateRace = results.races.find((r) => r.id === "us-senate");
   const turnout = statewideTurnout(senateRace ? senateRace.candidates.reduce((n, c) => n + c.votes, 0) : 0);
-  const headlines = electionHeadlines(results, turnout);
   const updated = new Date(results.sourceUpdated).toLocaleString("en-US", {
     month: "short",
     day: "numeric",
@@ -89,15 +61,7 @@ export default function ResultsPage() {
       </section>
 
       <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6 sm:py-10">
-        <section>
-          <p className="section-label text-navymuted">The big picture</p>
-          <h2 className="mt-1 font-serif text-2xl font-bold text-navy sm:text-3xl">What happened on Election Day</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {headlines.map((h) => (
-              <HeadlineTile key={h.label} h={h} />
-            ))}
-          </div>
-        </section>
+        <AtAGlance results={results} turnout={turnout} />
 
         <div className="mt-10">
           <ResultsInteractive races={races}>
