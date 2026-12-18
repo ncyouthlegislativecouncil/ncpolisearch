@@ -21,6 +21,8 @@ export default function FilterBar() {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);
+    // "Best match" only means something while searching.
+    if (key === "search" && !value && next.get("sort") === "relevance") next.delete("sort");
     pushParams(next);
   }
 
@@ -40,6 +42,7 @@ export default function FilterBar() {
 
   const party = params.get("party") ?? "";
   const isBipartisan = party === "Bipartisan";
+  const searching = Boolean(params.get("search"));
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-center">
@@ -48,7 +51,7 @@ export default function FilterBar() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by bill number or title…"
+          placeholder="Search a topic, title, sponsor, or bill number (HB 958)…"
           className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy"
         />
         <button
@@ -106,10 +109,11 @@ export default function FilterBar() {
       </select>
 
       <select
-        value={params.get("sort") ?? "newest"}
+        value={params.get("sort") ?? (searching ? "relevance" : "newest")}
         onChange={(e) => update("sort", e.target.value)}
         className={selectClass}
       >
+        {searching && <option value="relevance">Best match</option>}
         <option value="newest">Newest</option>
         <option value="oldest">Oldest</option>
         <option value="title">Title A–Z</option>

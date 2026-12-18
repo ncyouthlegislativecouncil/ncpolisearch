@@ -3,13 +3,13 @@ import {
   ascNullsLast,
   billById,
   compareText,
-  containsInsensitive,
   descNullsLast,
   legislatorById,
   type BillSummary,
 } from "./data/store";
 import { getBillVoteSummary, type BillVoteSummary } from "./votes";
 import { currentMemberCount } from "./legislators";
+import { billNumberMatch, matchesAll, parseBillNumber, parseTextQuery } from "./bill-query";
 
 // All bill data comes from the committed data files (see lib/data/store.ts).
 // Functions stay async with the same return shapes the database version had, so
@@ -28,6 +28,55 @@ function primarySponsorNames(billIds: number[]): Record<number, string> {
     if (s?.name) map[id] = s.name;
   }
   return map;
+}
+
+// ---------------------------------------------------------------------------
+// Search
+// ---------------------------------------------------------------------------
+
+// Everything a search can match for one bill: number, title, topic, the plain-
+// English summary, and the primary sponsors' names. Built once per bill.
+const searchTextCache = new Map<number, string>();
+function searchText(b: BillSummary): string {
+  let t = searchTextCache.get(b.billId);
+  if (t === undefined) {
+    const sponsors = b.sponsors.filter((s) => s.isPrimary === true && s.name).map((s) => s.name);
+    t = [b.billNumber, b.title, b.topic, b.aiSummary, ...sponsors].filter(Boolean).join(" \n ");
+    searchTextCache.set(b.billId, t);
+  }
+  return t;
+}
+
+// How well each bill matches a search. Higher is better; bills not in the map
+// don't match at all.
+//   4  the exact bill number ("HB 958" -> H958)
+//   3  a bill number starting with what was typed ("H95" -> H958)
+//   2  every search word is in the title
+//   1  every search word is somewhere in the number, title, topic, summary or sponsor
+// A bill-number search that finds nothing ("2026") falls back to a word search.
+function scoreBills(bills: BillSummary[], raw: string, allowPrefix: boolean): Map<number, number> {
+  const scores = new Map<number, number>();
+  const num = parseBillNumber(raw);
+  if (num) {
+    for (const b of bills) {
+      const m = billNumberMatch(b.billNumber, num);
+      if (m === "exact") scores.set(b.billId, 4);
+      else if (m === "prefix" && allowPrefix) scores.set(b.billId, 3);
+    }
+    if (scores.size) return scores;
+  }
+  const q = parseTextQuery(raw);
+  for (const b of bills) {
+    if (matchesAll(b.title ?? "", q)) scores.set(b.billId, 2);
+    else if (matchesAll(searchText(b), q)) scores.set(b.billId, 1);
+  }
+  return scores;
+}
+
+// Best match first, newest first among equally good matches.
+function byScoreThenNewest(scores: Map<number, number>) {
+  return (a: BillSummary, b: BillSummary) =>
+    (scores.get(b.billId) ?? 0) - (scores.get(a.billId) ?? 0) || byNewest(a, b);
 }
 
 // Every bill id, for pre-building all /bills/[id] pages as static HTML.
@@ -152,8 +201,8 @@ export async function getBillSponsors(billId: number) {
   };
 }
 
-// Lightweight typeahead search for the compare-page panels. Matches bill
-// number or title, newest first.
+// Lightweight typeahead search for the compare-page panels. Same matching as
+// the /bills search; bill-number prefixes count too since people type as they go.
 export type BillSearchResult = {
   billId: number;
   billNumber: string | null;
@@ -166,9 +215,11 @@ export async function searchBillsLite(q: string, limit = 8): Promise<BillSearchR
   const term = q.trim();
   if (!term) return [];
 
-  return allBills()
-    .filter((b) => containsInsensitive(b.title, term) || containsInsensitive(b.billNumber, term))
-    .sort(byNewest)
+  const bills = allBills();
+  const scores = scoreBills(bills, term, true);
+  return bills
+    .filter((b) => scores.has(b.billId))
+    .sort(byScoreThenNewest(scores))
     .slice(0, limit)
     .map((b) => ({
       billId: b.billId,
@@ -232,7 +283,7 @@ export type BillFilters = {
   status?: string;
   party?: string; // "Republican" | "Democrat" | "Bipartisan"
   topic?: string;
-  sort?: string;
+  sort?: string; // "relevance" (default when searching) | "newest" (default otherwise) | "oldest" | "title"
   page?: number;
   pageSize?: number;
 };
@@ -244,10 +295,16 @@ export type BillFilters = {
 const MIN_BIPARTISAN_SPONSORS = 5;
 
 export async function getBills(filters: BillFilters) {
-  const { search, chamber, status, party, topic, sort = "newest", page = 1, pageSize = 24 } = filters;
+  const { search, chamber, status, party, topic, page = 1, pageSize = 24 } = filters;
+  const term = search?.trim() ?? "";
+  const sort = filters.sort ?? (term ? "relevance" : "newest");
+
+  // An exact bill number shows just that bill; prefixes only matter while typing
+  // in the small pickers, not on the full results page.
+  const scores = term ? scoreBills(allBills(), term, false) : null;
 
   let matches = allBills().filter((b) => {
-    if (search && !(containsInsensitive(b.title, search) || containsInsensitive(b.billNumber, search))) return false;
+    if (scores && !scores.has(b.billId)) return false;
     if ((chamber === "H" || chamber === "S") && b.chamber !== chamber) return false;
     if (status && b.status !== status) return false;
     if (topic && b.topic !== topic) return false;
@@ -269,7 +326,9 @@ export async function getBills(filters: BillFilters) {
       ? (a, b) => ascNullsLast(a.lastActionDate, b.lastActionDate) || a.billId - b.billId
       : sort === "title"
         ? (a, b) => compareText(a.title ?? "", b.title ?? "") || a.billId - b.billId
-        : byNewest
+        : sort === "relevance" && scores
+          ? byScoreThenNewest(scores)
+          : byNewest
   );
 
   const total = matches.length;

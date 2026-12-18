@@ -2,6 +2,8 @@
 // legislator lists, and assembling the letter text. No React, no database —
 // everything the form needs is computed from plain data already in the browser.
 
+import { billNumberMatch, matchesAll, parseBillNumber, parseTextQuery } from "./bill-query";
+
 export type Position = "support" | "oppose" | "info";
 
 export type WriteBill = { id: number; n: string; t: string };
@@ -100,38 +102,30 @@ export function gmailUrl(to: string, subj: string, body: string): string {
 // Search
 // ---------------------------------------------------------------------------
 
-// "SB 1006", "s.b. 1006", "sb1006" and "S1006" should all find S1006 — NC
-// writes "Senate Bill"/"House Bill" but this site stores bare H/S numbers.
-function normalizeBillQuery(q: string): string {
-  return q
-    .toLowerCase()
-    .replace(/[\s.\-#]/g, "")
-    .replace(/^(sb|hb)/, (m) => m[0]);
-}
-
 export function searchBills(bills: WriteBill[], query: string, limit = 8): WriteBill[] {
   const raw = query.trim();
   if (!raw) return [];
 
-  const norm = normalizeBillQuery(raw);
-  if (/^[hs]?\d+$/.test(norm)) {
-    const hasLetter = /^[hs]/.test(norm);
+  // "SB 1006", "s.b. 1006", "Senate Bill 1006" and "S1006" all find S1006 —
+  // NC writes "Senate Bill"/"House Bill" but this site stores bare H/S numbers.
+  const num = parseBillNumber(raw);
+  if (num) {
     const exact: WriteBill[] = [];
     const prefix: WriteBill[] = [];
     for (const b of bills) {
-      const n = b.n.toLowerCase();
-      const matches = hasLetter ? n.startsWith(norm) : n.slice(1).startsWith(norm);
-      if (!matches) continue;
-      (n === norm || n.slice(1) === norm ? exact : prefix).push(b);
+      const m = billNumberMatch(b.n, num);
+      if (m === "exact") exact.push(b);
+      else if (m === "prefix") prefix.push(b);
     }
-    return [...exact, ...prefix].slice(0, limit);
+    if (exact.length || prefix.length) return [...exact, ...prefix].slice(0, limit);
   }
 
-  const tokens = raw.toLowerCase().split(/\s+/);
+  // Titles only here (the picker doesn't load summaries), but with the same
+  // word matching as the bills search: "school phones" finds "Phones in Schools".
+  const q = parseTextQuery(raw);
   const out: WriteBill[] = [];
   for (const b of bills) {
-    const t = b.t.toLowerCase();
-    if (tokens.every((tok) => t.includes(tok))) out.push(b);
+    if (matchesAll(`${b.n} ${b.t}`, q)) out.push(b);
     if (out.length >= limit) break;
   }
   return out;
